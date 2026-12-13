@@ -642,7 +642,7 @@
     },
     "car": {
       "label": "Car",
-      "description": "Side-view sedan silhouette with windows and wheels for vehicle and driving actions",
+      "description": "Front view of a car with a windshield and headlights",
       "category": "Transport",
       "tags": ["vehicle", "sedan", "automobile", "drive", "travel", "road", "commute", "parking"]
     },
@@ -3141,6 +3141,30 @@
       "description": "Upscale icon",
       "category": "Objects",
       "tags": ["upscale", "objects", "icon", "symbol"]
+    },
+    "app-window": {
+      "label": "App window",
+      "description": "A software window with a title bar and two controls",
+      "category": "Devices",
+      "tags": ["software", "application", "desktop", "window", "browser", "toolbar"]
+    },
+    "gamepad": {
+      "label": "Gamepad",
+      "description": "A game controller with a directional pad and two buttons",
+      "category": "Gaming",
+      "tags": ["controller", "game", "console", "gaming", "d-pad", "video games"]
+    },
+    "tv": {
+      "label": "TV",
+      "description": "A television with a play button and two feet",
+      "category": "Media",
+      "tags": ["tv", "television", "streaming", "video", "screen", "shows"]
+    },
+    "grocery-basket": {
+      "label": "Grocery basket",
+      "description": "A shopping basket with two raised handles",
+      "category": "Commerce",
+      "tags": ["groceries", "basket", "food", "market", "supermarket", "shopping"]
     },
     "compose": {
       "label": "Compose",
