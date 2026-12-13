@@ -445,6 +445,16 @@ function assertReleaseScope(paths) {
   }
 }
 
+// Resume may require just preview deployment and a git push after npm finishes processing.
+export function releasePlan({ current, target, changed, unpublished, deploy, push }) {
+  const actions = ['validate', 'build', 'package-check'];
+  if (changed) actions.push('commit', 'tag');
+  if (changed || unpublished) actions.push('publish');
+  if (deploy) actions.push('deploy preview');
+  if (push) actions.push('push');
+  return { version: changed ? target : current, actions };
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
   if (options.help) {
@@ -497,8 +507,10 @@ async function main() {
     for (const [name, metadata] of generatedEntries) {
       console.log(`  metadata: ${name} → ${metadata.category}; ${metadata.tags.join(', ')}`);
     }
-    console.log(`  version: ${localIsUnpublished && releaseNames.length === 0 ? packageJson.version : targetVersion}`);
-    console.log(`  actions: validate, build, package-check${localIsUnpublished ? ', publish' : ', commit, tag, publish'}${options.deploy ? ', deploy preview' : ''}${options.push ? ', push' : ''}`);
+    const plan = releasePlan({ current: packageJson.version, target: targetVersion, changed: releaseNames.length > 0,
+      unpublished: localIsUnpublished, deploy: options.deploy, push: options.push });
+    console.log(`  version: ${plan.version}`);
+    console.log(`  actions: ${plan.actions.join(', ')}`);
     return;
   }
 
@@ -561,7 +573,7 @@ async function main() {
     withNpmAuth(token, (env) => run('npm', ['publish', '--access', 'public'], { env }));
     // npm stages a publish from a token that skips 2FA and exits cleanly, so check the version really went live.
     if (!awaitPublished(packageJson.name, releaseVersion)) {
-      throw new Error(`npm accepted ${packageJson.name}@${releaseVersion} but has not made it public: it is staged, waiting for 2FA approval. Approve it on npmjs.com (or \`npm stage approve <id> --otp …\`), then rerun npm run release:icons to finish deploying and pushing.`);
+      throw new Error(`npm accepted ${packageJson.name}@${releaseVersion} but it is not public yet. Check for a processing delay or a staged 2FA approval before resuming the release.`);
     }
   } else {
     console.log(`\n  ✓ ${packageJson.name}@${releaseVersion} is already published`);

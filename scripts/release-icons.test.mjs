@@ -9,6 +9,7 @@ import {
   bumpVersion,
   defaultMetadata,
   parseArgs,
+  releasePlan,
   readNpmToken,
   withNpmAuth,
   validateIconSet,
@@ -116,4 +117,17 @@ test('a complete four-style icon passes source validation', () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('a resume after registry propagation previews the tagged version without another publish', () => {
+  const resume = { current: '0.2.10', target: '0.2.11', changed: false, unpublished: false, deploy: true, push: true };
+  assert.deepEqual(releasePlan(resume), {
+    version: '0.2.10', actions: ['validate', 'build', 'package-check', 'deploy preview', 'push'],
+  });
+  assert.deepEqual(releasePlan({ ...resume, unpublished: true, deploy: false, push: false }), {
+    version: '0.2.10', actions: ['validate', 'build', 'package-check', 'publish'],
+  });
+  assert.deepEqual(releasePlan({ ...resume, changed: true }), {
+    version: '0.2.11', actions: ['validate', 'build', 'package-check', 'commit', 'tag', 'publish', 'deploy preview', 'push'],
+  });
 });
